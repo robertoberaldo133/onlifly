@@ -1,0 +1,6 @@
+/* Fontes da marca, hospedadas no proprio site.
+   Geradas por baixa-fontes.py. Nao editar na mao. */
+
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 700;font-display:swap;src:url('fonts/jetbrains-mono.woff2') format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 900;font-display:swap;src:url('fonts/montserrat.woff2') format('woff2')}
+@font-face{font-family:'Open Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url('fonts/open-sans.woff2') format('woff2')}
