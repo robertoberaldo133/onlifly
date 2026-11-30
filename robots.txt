@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /home-nova.html
 
 Sitemap: https://www.ofviagens.com.br/sitemap.xml
