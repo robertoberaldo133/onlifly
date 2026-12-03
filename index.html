@@ -358,10 +358,25 @@ h2{font-size:clamp(28px,4.4vw,44px);font-weight:800}
   .bal-2,.bal-5,.bal-6{display:none}
 }
 @media (max-width:900px){
-  /* Empilhado, nao ha area livre que fique acima da dobra: os baloes
-     flutuantes saem e entra uma linha propria logo abaixo dos botoes. */
-  .baloes,.baloes-nota{display:none}
+  /* No celular os baloes vao para o fundo do heroi, atras do texto, com
+     opacidade baixa e uma deriva propria. Sao textura, nao informacao:
+     quem precisa do dado le a nota logo abaixo dos botoes. */
+  .baloes{display:block;opacity:.27}
+  .baloes-nota{display:none}
+  .bal{font-size:12px;padding:6px 12px;box-shadow:none;
+    animation:deriva 13s ease-in-out infinite}
+  .bal-1{top:3%;right:3%;left:auto;animation-delay:0s}
+  .bal-2{top:17%;left:2%;right:auto;display:inline-flex;animation-delay:2.1s}
+  .bal-3{top:34%;right:2%;left:auto;animation-delay:4.4s}
+  .bal-4{top:53%;left:4%;right:auto;animation-delay:1.2s}
+  .bal-5{top:62%;right:5%;left:auto;display:inline-flex;animation-delay:6.3s}
+  .bal-6{top:84%;left:2%;right:auto;display:inline-flex;animation-delay:3.3s}
   .heroi{padding-bottom:70px}
+}
+@keyframes deriva{
+  0%,100%{transform:translate(0,0)}
+  33%{transform:translate(7px,-13px)}
+  66%{transform:translate(-6px,-6px)}
 }
 @media (prefers-reduced-motion:reduce){ .bal{animation:none} }
 
@@ -378,7 +393,10 @@ h2{font-size:clamp(28px,4.4vw,44px);font-weight:800}
 .bal-linha .bal i{font-size:9.5px;letter-spacing:.1em;text-align:center}
 .bal-linha .nota{margin-top:12px;font-size:11px;line-height:1.45;
   color:rgba(255,255,255,.38)}
-@media (max-width:900px){ .bal-linha{display:block} }
+@media (max-width:900px){
+  .bal-linha{display:block;margin-top:16px}
+  .bal-linha .fila{display:none}
+}
 @media (max-width:340px){
   /* Em tela bem estreita a terceira coluna aperta o texto: vira duas. */
   .bal-linha .fila{grid-template-columns:repeat(2,1fr)}
