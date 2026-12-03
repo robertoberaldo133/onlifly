@@ -394,7 +394,7 @@ h2{font-size:clamp(28px,4.4vw,44px);font-weight:800}
         <span class="bal bal-5">-41% <i>CANCUN</i></span>
         <span class="bal bal-6">-36% <i>LISBOA</i></span>
       </div>
-      <p class="baloes-nota">Economia de quem viaja fora do fim de ano, comparada com a mesma viagem entre 20/12 e 05/01.</p>
+      <p class="baloes-nota">Economia de quem viaja fora do pico, comparada com a mesma viagem na alta do fim de ano.</p>
     <div class="wrap heroi-in">
       <div>
         <span class="cod" style="color:var(--ouro)">Passagens nacionais e internacionais</span>
@@ -410,7 +410,7 @@ h2{font-size:clamp(28px,4.4vw,44px);font-weight:800}
             <span class="bal">-50% <i>LAS VEGAS</i></span>
             <span class="bal">-38% <i>ORLANDO</i></span>
           </div>
-          <p class="nota">Economia de quem viaja fora do fim de ano, comparada com a mesma viagem entre 20/12 e 05/01.</p>
+          <p class="nota">Economia de quem viaja fora do pico, comparada com a mesma viagem na alta do fim de ano.</p>
         </div>
         <div class="provas">
           <span><b>+500</b> clientes atendidos</span>
@@ -565,9 +565,10 @@ h2{font-size:clamp(28px,4.4vw,44px);font-weight:800}
         <p class="sub">Nacional ou internacional. Preencha e receba a cotação no seu WhatsApp em até 30 minutos.</p>
         <div class="campo"><label for="f1">Seu nome completo</label><input type="text" id="f1" placeholder="Ex: Maria Silva" autocomplete="name"></div>
         <div class="campo"><label for="f2">WhatsApp com DDD</label><input type="tel" id="f2" placeholder="(11) 99999-9999" autocomplete="tel"></div>
+        <div class="campo"><label for="f4">E-mail</label><input type="email" id="f4" placeholder="voce@email.com" autocomplete="email" inputmode="email"></div>
         <div class="campo"><label for="f3">Destino</label><input type="text" id="f3" placeholder="Ex: Miami, Orlando, Lisboa..."></div>
         <button class="bt bt-escuro" type="button" onclick="enviar()">Quero minha cotação agora</button>
-        <p class="form-nota">Seus dados são usados apenas para a cotação. Não enviamos spam.</p>
+        <p class="form-nota">Enviamos a cotação por escrito no WhatsApp e no e-mail. Ao enviar, você aceita receber também nossas ofertas, e pode pedir para sair quando quiser.</p>
       </div>
     </div>
   </section>
@@ -680,14 +681,40 @@ function faq(b){
   b.setAttribute('aria-expanded',ab?'true':'false');
   b.querySelector('span').textContent=ab?'−':'+';
 }
+/* E-mail valido o bastante para nao perder lead por rigor de regex.
+   Quem digita errado a gente corrige no atendimento. */
+function emailOk(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
+
+/* Alimenta o remarketing do Meta. O pixel faz o hash no navegador: o
+   e-mail em claro nao sai daqui. Sem consentimento de cookies, o fbq
+   nem existe e isto simplesmente nao roda. */
+function marcarLead(nome, zap, email){
+  if(!window.fbq) return;
+  try{
+    var dados={};
+    if(email) dados.em=email.toLowerCase();
+    if(nome)  dados.fn=nome.split(' ')[0].toLowerCase();
+    if(zap){
+      var so=zap.replace(/\D/g,'');
+      if(so) dados.ph=(so.length<=11?'55':'')+so;
+    }
+    fbq('init','1028424629773205',dados);
+    fbq('track','Lead');
+  }catch(e){}
+}
+
 function enviar(){
   var n=document.getElementById('f1').value.trim();
   var t=document.getElementById('f2').value.trim();
   var d=document.getElementById('f3').value.trim();
+  var m2=document.getElementById('f4').value.trim();
   if(!n||!t){ alert('Preencha seu nome e o WhatsApp para a gente conseguir te responder.'); return; }
-  if(window.fbq){ try{ fbq('track','Lead'); }catch(e){} }
+  if(!m2){ alert('Informe seu e-mail. É por ele que enviamos a cotação por escrito.'); document.getElementById('f4').focus(); return; }
+  if(!emailOk(m2)){ alert('Confira o e-mail, parece que falta alguma coisa.'); document.getElementById('f4').focus(); return; }
+  marcarLead(n,t,m2);
   var m='Ol%C3%A1!%20Vim%20pelo%20site%20da%20OF%20Viagens.%0ANome%3A%20'+encodeURIComponent(n)
        +'%0AWhatsApp%3A%20'+encodeURIComponent(t)
+       +'%0AE-mail%3A%20'+encodeURIComponent(m2)
        +(d?'%0ADestino%3A%20'+encodeURIComponent(d):'');
   window.open('https://wa.me/5547999498262?text='+m,'_blank','noopener');
 }
@@ -714,8 +741,11 @@ function enviar(){
     <input type="text" id="vipNome" autocomplete="given-name" placeholder="Como posso te chamar?">
     <label for="vipZap">WhatsApp com DDD</label>
     <input type="tel" id="vipZap" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000">
+    <label for="vipEmail">E-mail</label>
+    <input type="email" id="vipEmail" inputmode="email" autocomplete="email" placeholder="voce@email.com">
     <button class="vip-btn" type="button" id="vipEnviar">Falar com um consultor</button>
-    <p class="vip-rodape">Grátis e sem compromisso. Atendemos das 7h às 22h.</p>
+    <p class="vip-rodape">Grátis e sem compromisso. Atendemos das 7h às 22h.<br>
+      Ao enviar, você aceita receber a cotação e nossas ofertas por e-mail, e pode pedir para sair quando quiser.</p>
     <button class="vip-nao" type="button" id="vipNao">Agora não, obrigado</button>
   </div>
 </div>
@@ -784,10 +814,14 @@ function enviar(){
   document.getElementById('vipEnviar').addEventListener('click', function(){
     var n=document.getElementById('vipNome').value.trim();
     var t=document.getElementById('vipZap').value.trim();
+    var em=document.getElementById('vipEmail').value.trim();
     if(!n||!t){ alert('Preencha seu nome e o WhatsApp para a gente conseguir te responder.'); return; }
-    if(window.fbq){ try{ fbq('track','Lead'); }catch(e){} }
+    if(!em){ alert('Informe seu e-mail. É por ele que enviamos a cotação por escrito.'); document.getElementById('vipEmail').focus(); return; }
+    if(!emailOk(em)){ alert('Confira o e-mail, parece que falta alguma coisa.'); document.getElementById('vipEmail').focus(); return; }
+    marcarLead(n,t,em);
     var m='Ol%C3%A1!%20Quero%20o%20atendimento%20VIP%20do%20site%20da%20OF%20Viagens.%0ANome%3A%20'
-         +encodeURIComponent(n)+'%0AWhatsApp%3A%20'+encodeURIComponent(t);
+         +encodeURIComponent(n)+'%0AWhatsApp%3A%20'+encodeURIComponent(t)
+         +'%0AE-mail%3A%20'+encodeURIComponent(em);
     window.open('https://wa.me/5547999498262?text='+m,'_blank','noopener');
     fechar();
   });
