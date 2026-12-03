@@ -365,13 +365,25 @@ h2{font-size:clamp(28px,4.4vw,44px);font-weight:800}
 }
 @media (prefers-reduced-motion:reduce){ .bal{animation:none} }
 
-/* Linha de baloes no celular, no lugar dos flutuantes */
+/* Linha de baloes no celular, no lugar dos flutuantes.
+   Em pilula com flex-wrap os tres ficavam dois em cima e um orfao embaixo,
+   com larguras diferentes. Vira grade de tres colunas iguais: o percentual
+   em cima, o destino embaixo, tudo alinhado. */
 .bal-linha{display:none;margin-top:22px}
-.bal-linha .fila{display:flex;flex-wrap:wrap;gap:8px}
-.bal-linha .bal{position:static;animation:none}
-.bal-linha .nota{margin-top:10px;font-size:11px;line-height:1.45;
+.bal-linha .fila{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bal-linha .bal{position:static;animation:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:11px 6px;border-radius:14px;font-size:16px;letter-spacing:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.bal-linha .bal i{font-size:9.5px;letter-spacing:.1em;text-align:center}
+.bal-linha .nota{margin-top:12px;font-size:11px;line-height:1.45;
   color:rgba(255,255,255,.38)}
 @media (max-width:900px){ .bal-linha{display:block} }
+@media (max-width:340px){
+  /* Em tela bem estreita a terceira coluna aperta o texto: vira duas. */
+  .bal-linha .fila{grid-template-columns:repeat(2,1fr)}
+  .bal-linha .bal:nth-child(3){grid-column:1 / -1}
+}
 </style>
 </head>
 <body>
